@@ -1,0 +1,413 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b18">
+<title>MyPocket - Money Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#080b18;color:white;font-family:Arial,sans-serif}
+body.light{background:#f1f5f9;color:#172033}
+.header{text-align:center;margin:12px 0 22px}
+.header h1{color:#00eaff;font-size:32px;margin:5px}
+.header p{color:#aaa}
+.creator{font-size:11px;letter-spacing:2px;color:#00eaff}
+.topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:15px}
+button{border:0;border-radius:9px;padding:12px;color:white;cursor:pointer}
+.small-btn{background:#17243a;color:#00eaff;border:1px solid #00eaff}
+.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card,.panel{background:#11182a;border:1px solid #263b55;border-radius:14px;padding:16px;margin-bottom:14px}
+body.light .card,body.light .panel{background:white;border-color:#cbd5e1}
+.card{text-align:center;border-color:#00eaff}
+.card h3{font-size:13px;color:#aaa;margin:4px}
+.amount{font-size:21px;font-weight:bold;margin-top:10px;overflow-wrap:anywhere}
+.cyan{color:#00eaff}.green{color:#00d987}.red{color:#ff5555}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+.income-btn{background:#009e62}.expense-btn{background:#d93645}.saving-btn{background:#087ed0}
+.primary{background:#087ed0;width:100%;margin-top:12px}
+.danger{background:#bd303b;padding:7px 10px;font-size:12px}
+input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #53647b;background:#f8fafc;color:#111;margin-top:6px;font-size:15px}
+label{display:block;margin-top:12px;color:#00cce5;font-size:13px}
+.form{display:none}
+h2{font-size:19px;color:#00d9ee;margin:5px 0 15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:#9aa8bb;font-size:12px}
+.progress{height:12px;background:#344052;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;width:0;background:#00d9ee}
+.history-item{padding:13px 0;border-bottom:1px solid #344052}
+.history-top{display:flex;justify-content:space-between;gap:10px}
+.history-name{font-weight:bold;overflow-wrap:anywhere}
+.history-meta{font-size:12px;color:#9aa8bb;margin-top:6px}
+.history-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.empty{text-align:center;color:#9aa8bb;padding:15px}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.report-box{background:#18243a;padding:12px;border-radius:9px}
+body.light .report-box{background:#e8eef6}
+.report-box small{color:#9aa8bb}
+.report-box strong{display:block;margin-top:6px}
+canvas{width:100%;max-height:280px}
+.footer{text-align:center;color:#778397;font-size:11px;margin:25px 0}
+@media(max-width:360px){body{padding:10px}.amount{font-size:18px}.actions button{font-size:12px;padding:10px 4px}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+<button class="small-btn" onclick="toggleLanguage()" id="languageBtn">हिन्दी</button>
+<button class="small-btn" onclick="toggleTheme()" id="themeBtn">☀️ Light</button>
+</div>
+
+<header class="header">
+<h1>MyPocket</h1>
+<p id="tagline">Your Money, Your Control</p>
+<div class="creator">CREATED BY MOHD MUZAMMIL</div>
+</header>
+
+<section class="dashboard">
+<div class="card"><h3 id="lblBalance">💰 Balance</h3><div class="amount cyan" id="balance">₹0</div></div>
+<div class="card"><h3 id="lblIncome">📥 Income</h3><div class="amount green" id="income">₹0</div></div>
+<div class="card"><h3 id="lblExpense">📤 Expenses</h3><div class="amount red" id="expense">₹0</div></div>
+<div class="card"><h3 id="lblSavings">💎 Savings</h3><div class="amount green" id="savings">₹0</div></div>
+</section>
+
+<div class="actions">
+<button class="income-btn" onclick="openForm('income')" id="btnIncome">+ Income</button>
+<button class="expense-btn" onclick="openForm('expense')" id="btnExpense">- Expense</button>
+<button class="saving-btn" onclick="openForm('saving')" id="btnSaving">💎 Save</button>
+</div>
+
+<section class="panel form" id="transactionForm">
+<h2 id="formTitle">Add Transaction</h2>
+<label id="lblAmount">Amount (₹)</label>
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
+<label id="lblName">Transaction Name</label>
+<input id="note" type="text" placeholder="Tea / चाय">
+<label id="lblDate">Date</label>
+<input id="date" type="date">
+<label id="lblCategory">Category</label>
+<select id="category">
+<option value="Food">Food 🍔</option>
+<option value="Travel">Travel 🚕</option>
+<option value="Recharge">Recharge 📱</option>
+<option value="Shopping">Shopping 🛍️</option>
+<option value="Home">Home 🏠</option>
+<option value="Medical">Medical 💊</option>
+<option value="Salary">Salary 💼</option>
+<option value="Education">Education 📚</option>
+<option value="Other">Other 📦</option>
+</select>
+<button class="primary" onclick="saveTransaction()" id="saveBtn">Save Transaction</button>
+<button class="small-btn" style="width:100%;margin-top:8px" onclick="closeForm()" id="cancelBtn">Cancel</button>
+</section>
+
+<section class="panel">
+<h2 id="budgetTitle">📊 Monthly Budget</h2>
+<label id="lblBudget">Set monthly budget (₹)</label>
+<input type="number" id="budgetInput" min="0" placeholder="Enter your budget">
+<button class="primary" onclick="saveBudget()" id="budgetSaveBtn">Save Budget</button>
+<div class="row" style="margin-top:15px">
+<strong id="budgetValue">Budget: ₹0</strong>
+<strong id="budgetPercent">0%</strong>
+</div>
+<div class="progress"><div id="budgetProgress"></div></div>
+<div class="row muted"><span id="budgetSpent">Spent: ₹0</span><span id="budgetRemaining">Left: ₹0</span></div>
+<p id="budgetMessage" class="muted"></p>
+</section>
+
+<section class="panel">
+<h2 id="reportTitle">📅 Monthly Report</h2>
+<label id="lblMonth">Select month</label>
+<select id="monthSelect" onchange="refreshReports()"></select>
+<div class="report-grid" style="margin-top:12px">
+<div class="report-box"><small id="rIncome">Income</small><strong class="green" id="monthIncome">₹0</strong></div>
+<div class="report-box"><small id="rExpense">Expenses</small><strong class="red" id="monthExpense">₹0</strong></div>
+<div class="report-box"><small id="rSaving">Savings added</small><strong class="green" id="monthSaving">₹0</strong></div>
+<div class="report-box"><small id="rBalance">Net balance</small><strong id="monthBalance">₹0</strong></div>
+</div>
+<h3 id="categoryTitle">Category-wise Expenses</h3>
+<canvas id="categoryChart" width="600" height="280"></canvas>
+<div id="categoryList" class="muted"></div>
+<button class="primary" onclick="exportCSV()" id="exportBtn">⬇ Export CSV / Excel</button>
+</section>
+
+<section class="panel">
+<div class="row">
+<h2 id="historyTitle">📋 Transaction History</h2>
+<span class="muted" id="historyPeriod">Last 3 months</span>
+</div>
+<div id="history"><p class="empty">No transactions yet</p></div>
+</section>
+
+<div class="footer">MyPocket © MOHD MUZAMMIL · Offline Money Manager</div>
+
+<script>
+const TX_KEY="mypocket_transactions";
+const BUDGET_KEY="mypocket_monthly_budgets";
+const SETTINGS_KEY="mypocket_settings";
+
+let currentType="expense";
+let language="en";
+let theme="dark";
+let transactions=[];
+let budgets={};
+
+const words={
+en:{
+tag:"Your Money, Your Control",balance:"💰 Balance",income:"📥 Income",expense:"📤 Expenses",savings:"💎 Savings",
+btnIncome:"+ Income",btnExpense:"- Expense",btnSaving:"💎 Save",
+amount:"Amount (₹)",name:"Transaction Name",date:"Date",category:"Category",
+save:"Save Transaction",cancel:"Cancel",budget:"📊 Monthly Budget",
+setBudget:"Set monthly budget (₹)",saveBudget:"Save Budget",
+report:"📅 Monthly Report",month:"Select month",rIncome:"Income",
+rExpense:"Expenses",rSaving:"Savings added",rBalance:"Net balance",
+cat:"Category-wise Expenses",export:"⬇ Export CSV / Excel",
+history:"📋 Transaction History",period:"Last 3 months",
+noHistory:"No transactions yet",spent:"Spent",left:"Left",
+under:"✅ Budget is under control.",warn:"⚠️ Warning! 80% budget used.",
+over:"⚠️ Budget exceeded!",noBudget:"Please set your monthly budget.",
+incomeTitle:"Add Income",expenseTitle:"Add Expense",savingTitle:"Add Savings",
+saved:"Transaction saved!",valid:"Please enter valid details.",
+future:"Future date is not allowed.",budgetSaved:"Monthly budget saved!",
+budgetValid:"Enter a valid budget.",delete:"Delete",confirmDelete:"Delete this transaction?"
+},
+hi:{
+tag:"आपके पैसे, आपका नियंत्रण",balance:"💰 बैलेंस",income:"📥 आमदनी",expense:"📤 खर्च",savings:"💎 बचत",
+btnIncome:"+ पैसे जोड़ें",btnExpense:"- खर्च जोड़ें",btnSaving:"💎 बचत जोड़ें",
+amount:"रकम (₹)",name:"लेन-देन का नाम",date:"तारीख",category:"कैटेगरी",
+save:"सेव करें",cancel:"रद्द करें",budget:"📊 मासिक बजट",
+setBudget:"महीने का बजट (₹)",saveBudget:"बजट सेव करें",
+report:"📅 मासिक रिपोर्ट",month:"महीना चुनें",rIncome:"आमदनी",
+rExpense:"खर्च",rSaving:"जमा बचत",rBalance:"बाकी बैलेंस",
+cat:"कैटेगरी के अनुसार खर्च",export:"⬇ CSV / Excel डाउनलोड",
+history:"📋 लेन-देन की हिस्ट्री",period:"पिछले 3 महीने",
+noHistory:"अभी कोई रिकॉर्ड नहीं",spent:"खर्च",left:"बाकी",
+under:"✅ बजट नियंत्रण में है।",warn:"⚠️ सावधान! 80% बजट खर्च हो गया।",
+over:"⚠️ बजट पूरा खर्च हो गया!",noBudget:"कृपया मासिक बजट सेट करें।",
+incomeTitle:"आमदनी जोड़ें",expenseTitle:"खर्च जोड़ें",savingTitle:"बचत जोड़ें",
+saved:"लेन-देन सेव हो गया!",valid:"सही जानकारी भरें।",
+future:"भविष्य की तारीख नहीं चुन सकते।",budgetSaved:"मासिक बजट सेव हो गया!",
+budgetValid:"सही बजट दर्ज करें।",delete:"हटाएँ",confirmDelete:"क्या यह रिकॉर्ड हटाना है?"
+}
+};
+
+function t(k){return words[language][k]||k}
+function localDate(d=new Date()){
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")
+}
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2})}
+function monthKey(date){return date.slice(0,7)}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
+}
+
+function loadData(){
+try{
+const a=JSON.parse(localStorage.getItem(TX_KEY)||"[]");
+transactions=Array.isArray(a)?a:[];
+}catch(e){transactions=[]}
+transactions=transactions.map((x,i)=>{
+let d=x.date||localDate();
+if(d.includes("T"))d=localDate(new Date(d));
+return {id:x.id||Date.now()+i,type:["income","expense","saving"].includes(x.type)?x.type:"expense",amount:Number(x.amount)||0,note:String(x.note||""),date:d,category:String(x.category||"Other")}
+}).filter(x=>x.amount>0&&/^\d{4}-\d{2}-\d{2}$/.test(x.date));
+try{budgets=JSON.parse(localStorage.getItem(BUDGET_KEY)||"{}")}catch(e){budgets={}}
+try{
+const s=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
+language=s.language||"en";theme=s.theme||"dark";
+}catch(e){}
+}
+
+function saveData(){localStorage.setItem(TX_KEY,JSON.stringify(transactions))}
+function saveBudgets(){localStorage.setItem(BUDGET_KEY,JSON.stringify(budgets))}
+function pruneOld(){
+const cutoff=new Date();
+cutoff.setHours(0,0,0,0);
+cutoff.setMonth(cutoff.getMonth()-3);
+const limit=localDate(cutoff);
+transactions=transactions.filter(x=>x.date>=limit);
+saveData();
+}
+
+function openForm(type){
+currentType=type;
+document.getElementById("transactionForm").style.display="block";
+document.getElementById("formTitle").innerText=type==="income"?t("incomeTitle"):type==="saving"?t("savingTitle"):t("expenseTitle");
+document.getElementById("date").value=localDate();
+document.getElementById("amount").value="";
+document.getElementById("note").value="";
+document.getElementById("transactionForm").scrollIntoView({behavior:"smooth"});
+}
+function closeForm(){document.getElementById("transactionForm").style.display="none"}
+
+function saveTransaction(){
+const amount=Number(document.getElementById("amount").value);
+const note=document.getElementById("note").value.trim();
+const date=document.getElementById("date").value;
+const category=document.getElementById("category").value;
+if(!Number.isFinite(amount)||amount<=0||!note||!date){alert(t("valid"));return}
+if(date>localDate()){alert(t("future"));return}
+transactions.push({id:Date.now()+Math.random(),type:currentType,amount,note,date,category});
+pruneOld();saveData();closeForm();refreshAll();alert(t("saved"));
+}
+
+function deleteTransaction(id){
+if(!confirm(t("confirmDelete")))return;
+transactions=transactions.filter(x=>String(x.id)!==String(id));
+saveData();refreshAll();
+}
+
+function totals(list){
+return list.reduce((a,x)=>{
+if(x.type==="income")a.income+=x.amount;
+if(x.type==="expense")a.expense+=x.amount;
+if(x.type==="saving")a.saving+=x.amount;
+return a;
+},{income:0,expense:0,saving:0});
+}
+
+function updateDashboard(){
+const a=totals(transactions);
+const balance=a.income-a.expense-a.saving;
+document.getElementById("balance").innerText=money(balance);
+document.getElementById("income").innerText=money(a.income);
+document.getElementById("expense").innerText=money(a.expense);
+document.getElementById("savings").innerText=money(a.saving);
+}
+
+function getSelectedMonth(){return document.getElementById("monthSelect").value||localDate().slice(0,7)}
+
+function saveBudget(){
+const amount=Number(document.getElementById("budgetInput").value);
+if(!Number.isFinite(amount)||amount<=0){alert(t("budgetValid"));return}
+budgets[getSelectedMonth()]=amount;
+saveBudgets();updateBudget();alert(t("budgetSaved"));
+}
+
+function updateBudget(){
+const month=getSelectedMonth();
+const budget=Number(budgets[month]||0);
+const spent=transactions.filter(x=>x.type==="expense"&&monthKey(x.date)===month).reduce((s,x)=>s+x.amount,0);
+const left=budget-spent;
+const pct=budget>0?spent/budget*100:0;
+document.getElementById("budgetInput").value=budget||"";
+document.getElementById("budgetValue").innerText="Budget: "+money(budget);
+document.getElementById("budgetPercent").innerText=Math.round(pct)+"%";
+document.getElementById("budgetSpent").innerText=t("spent")+": "+money(spent);
+document.getElementById("budgetRemaining").innerText=t("left")+": "+money(left);
+const bar=document.getElementById("budgetProgress");
+bar.style.width=Math.min(pct,100)+"%";
+bar.style.background=pct>=100?"#ff4545":pct>=80?"#ffad32":"#00d9ee";
+const msg=budget===0?t("noBudget"):pct>=100?t("over"):pct>=80?t("warn"):t("under");
+document.getElementById("budgetMessage").innerText=msg;
+document.getElementById("budgetMessage").style.color=pct>=100?"#ff5555":pct>=80?"#ffad32":"#00d987";
+}
+
+function populateMonths(){
+const select=document.getElementById("monthSelect");
+const current=localDate().slice(0,7);
+const months=new Set([current]);
+transactions.forEach(x=>months.add(monthKey(x.date)));
+Object.keys(budgets).forEach(x=>months.add(x));
+const old=select.value;
+select.innerHTML=[...months].sort().reverse().map(m=>`<option value="${m}">${m}</option>`).join("");
+select.value=months.has(old)?old:current;
+}
+
+function refreshReports(){
+const month=getSelectedMonth();
+const list=transactions.filter(x=>monthKey(x.date)===month);
+const a=totals(list);
+document.getElementById("monthIncome").innerText=money(a.income);
+document.getElementById("monthExpense").innerText=money(a.expense);
+document.getElementById("monthSaving").innerText=money(a.saving);
+document.getElementById("monthBalance").innerText=money(a.income-a.expense-a.saving);
+drawCategories(list);updateBudget();
+}
+
+function drawCategories(list){
+const sums={};
+list.filter(x=>x.type==="expense").forEach(x=>sums[x.category]=(sums[x.category]||0)+x.amount);
+const entries=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
+const canvas=document.getElementById("categoryChart");
+const ctx=canvas.getContext("2d");
+canvas.height=Math.max(280,entries.length*36+20);
+ctx.clearRect(0,0,canvas.width,canvas.height);
+if(!entries.length){
+ctx.fillStyle=theme==="dark"?"#aaa":"#555";ctx.font="18px Arial";ctx.fillText("No expense data",20,45);
+document.getElementById("categoryList").innerHTML="";return;
+}
+const max=Math.max(...entries.map(x=>x[1]));
+const colors=["#00d9ee","#00d987","#ffad32","#ff5555","#9b8cff","#ff78c8","#65a5ff","#b8d86a"];
+let y=15;
+entries.forEach(([name,value],i)=>{
+const w=value/max*320;
+ctx.fillStyle=colors[i%colors.length];ctx.fillRect(145,y,Math.max(w,3),22);
+ctx.fillStyle=theme==="dark"?"#fff":"#172033";ctx.font="14px Arial";
+ctx.fillText(name.slice(0,16),5,y+16);
+ctx.fillText(money(value),Math.min(150+w,470),y+16);y+=36;
+});
+document.getElementById("categoryList").innerHTML=entries.map(([n,v])=>`<div class="row" style="padding:5px 0"><span>${escapeHTML(n)}</span><strong>${money(v)}</strong></div>`).join("");
+}
+
+function showHistory(){
+const box=document.getElementById("history");
+if(!transactions.length){box.innerHTML=`<p class="empty">${t("noHistory")}</p>`;return}
+const list=[...transactions].sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id));
+box.innerHTML=list.map(x=>{
+const isIncome=x.type==="income",isSaving=x.type==="saving";
+const sign=isIncome?"+":isSaving?"↗":"-";
+const color=isIncome||isSaving?"green":"red";
+const type=isIncome?"Income":isSaving?"Savings":"Expense";
+const date=x.date.split("-").reverse().join("/");
+return `<div class="history-item">
+<div class="history-top"><span class="history-name">${escapeHTML(x.note)}</span><strong class="${color}">${sign}${money(x.amount)}</strong></div>
+<div class="history-meta">${escapeHTML(x.category)} · ${type} · ${date}</div>
+<div class="history-actions"><button class="danger" onclick="deleteTransaction('${String(x.id)}')">${t("delete")}</button></div>
+</div>`;
+}).join("");
+}
+
+function exportCSV(){
+const rows=[["Date","Name","Type","Category","Amount"]];
+transactions.forEach(x=>rows.push([x.date,x.note,x.type,x.category,x.amount]));
+const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download="MyPocket-Transactions.csv";
+document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+function toggleLanguage(){
+language=language==="en"?"hi":"en";
+localStorage.setItem(SETTINGS_KEY,JSON.stringify({language,theme}));
+applyLanguage();
+}
+function applyLanguage(){
+const map={tagline:"tag",lblBalance:"balance",lblIncome:"income",lblExpense:"expense",lblSavings:"savings",btnIncome:"btnIncome",btnExpense:"btnExpense",btnSaving:"btnSaving",lblAmount:"amount",lblName:"name",lblDate:"date",lblCategory:"category",saveBtn:"save",cancelBtn:"cancel",budgetTitle:"budget",lblBudget:"setBudget",budgetSaveBtn:"saveBudget",reportTitle:"report",lblMonth:"month",rIncome:"rIncome",rExpense:"rExpense",rSaving:"rSaving",rBalance:"rBalance",categoryTitle:"cat",exportBtn:"export",historyTitle:"history",historyPeriod:"period"};
+Object.entries(map).forEach(([id,key])=>document.getElementById(id).innerText=t(key));
+document.getElementById("languageBtn").innerText=language==="en"?"हिन्दी":"English";
+document.getElementById("formTitle").innerText=currentType==="income"?t("incomeTitle"):currentType==="saving"?t("savingTitle"):t("expenseTitle");
+showHistory();updateBudget();
+}
+function toggleTheme(){
+theme=theme==="dark"?"light":"dark";
+document.body.classList.toggle("light",theme==="light");
+document.getElementById("themeBtn").innerText=theme==="dark"?"☀️ Light":"🌙 Dark";
+localStorage.setItem(SETTINGS_KEY,JSON.stringify({language,theme}));
+refreshReports();
+}
+function refreshAll(){
+updateDashboard();populateMonths();refreshReports();showHistory();
+}
+
+loadData();
+pruneOld();
+document.body.classList.toggle("light",theme==="light");
+document.getElementById("themeBtn").innerText=theme==="dark"?"☀️ Light":"🌙 Dark";
+populateMonths();applyLanguage();refreshAll();
+</script>
+</body>
+</html>
+
