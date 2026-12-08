@@ -130,6 +130,7 @@ canvas{width:100%;max-height:280px}
 <canvas id="categoryChart" width="600" height="280"></canvas>
 <div id="categoryList" class="muted"></div>
 <button class="primary" onclick="exportCSV()" id="exportBtn">⬇ Export CSV / Excel</button>
+<button class="primary" onclick="exportPDF()" id="exportPdfBtn">📄 Export PDF</button>
 </section>
 
 <section class="panel">
@@ -142,6 +143,7 @@ canvas{width:100%;max-height:280px}
 
 <div class="footer">MyPocket © MOHD MUZAMMIL · Offline Money Manager</div>
 
+<script src="native-plugins.bundle.js"></script>
 <script>
 const TX_KEY="mypocket_transactions";
 const BUDGET_KEY="mypocket_monthly_budgets";
@@ -369,7 +371,11 @@ return `<div class="history-item">
 }).join("");
 }
 
-function exportCSV(){
+async function exportCSV(){
+try{
+if(window.Capacitor && window.Capacitor.isNativePlatform()){
+await window.MyPocketExport.exportCSV(transactions);
+}else{
 const rows=[["Date","Name","Type","Category","Amount"]];
 transactions.forEach(x=>rows.push([x.date,x.note,x.type,x.category,x.amount]));
 const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
@@ -377,6 +383,23 @@ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
 const url=URL.createObjectURL(blob);
 const a=document.createElement("a");a.href=url;a.download="MyPocket-Transactions.csv";
 document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+}catch(e){alert("CSV Export Error: "+e.message);}
+}
+
+async function exportPDF(){
+try{
+const month=getSelectedMonth();
+const list=transactions.filter(x=>monthKey(x.date)===month);
+const summary=totals(list);
+const sums={};
+list.filter(x=>x.type==="expense").forEach(x=>{
+sums[x.category]=(sums[x.category]||0)+x.amount;
+});
+const categories=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
+if(!window.MyPocketExport) throw new Error("PDF module not loaded");
+await window.MyPocketExport.exportPDF(list,month,summary,categories);
+}catch(e){alert("PDF Export Error: "+e.message);}
 }
 
 function toggleLanguage(){
