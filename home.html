@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #080b18;
+    color: white;
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.box {
+    background: #11182a;
+    border: 2px solid #00eaff;
+    box-shadow: 0 0 25px #00eaff;
+    border-radius: 20px;
+    padding: 30px;
+    width: 90%;
+    max-width: 360px;
+    text-align: center;
+}
+
+h1 {
+    color: #00eaff;
+    text-shadow: 0 0 15px #00eaff;
+}
+
+.profile {
+    width: 120px;
+    height: 120px;
+    border: 3px solid #00eaff;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 15px #00eaff;
+}
+
+input {
+    width: 100%;
+    margin-top: 20px;
+    color: white;
+}
+
+button {
+    width: 100%;
+    background: #00eaff;
+    border: none;
+    border-radius: 8px;
+    padding: 13px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.details {
+    color: #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>MY DASHBOARD</h1>
+
+<img
+id="profile"
+class="profile"
+src=""
+alt="Profile Picture">
+  <img id="profile" class="profile" src="profile.jpg" alt="Profile Picture">
+
+<h2 id="name"></h2>
+
+<p class="details" id="username"></p>
+
+<p>Welcome to Your Dashboard 🎉</p>
+
+<h3>Upload Profile Picture</h3>
+
+<input
+type="file"
+id="photo"
+accept="image/*">
+
+<button onclick="uploadPhoto()">
+UPLOAD PHOTO
+</button>
+
+<button onclick="logout()">
+LOGOUT
+</button>
+
+</div>
+
+<script>
+
+let currentUser = JSON.parse(
+localStorage.getItem("currentUser") || "null"
+);
+
+if (!currentUser) {
+
+window.location.href = "login.html";
+
+} else {
+
+document.getElementById("name").innerText =
+currentUser.fullname;
+
+document.getElementById("username").innerText =
+"Username: " + currentUser.username;
+
+}
+
+function uploadPhoto() {
+
+let file = document.getElementById("photo").files[0];
+
+if (!file) {
+alert("Please select a photo!");
+return;
+}
+
+if (!file.type.startsWith("image/")) {
+alert("Please select an image!");
+return;
+}
+
+if (file.size > 10 * 1024 * 1024) {
+alert("Photo must be under 2 MB!");
+return;
+}
+
+let reader = new FileReader();
+
+reader.onload = function(event) {
+
+let photoData = event.target.result;
+
+document.getElementById("profile").src = photoData;
+
+localStorage.setItem(
+"profile_" + currentUser.username,
+photoData
+);
+
+};
+
+reader.readAsDataURL(file);
+
+}
+
+function logout() {
+
+localStorage.removeItem("currentUser");
+
+window.location.href = "login.html";
+
+}
+
+let savedPhoto = localStorage.getItem(
+"profile_" + currentUser.username
+);
+
+if (savedPhoto) {
+
+document.getElementById("profile").src =
+savedPhoto;
+
+}
+
+</script>
+
+</body>
+</html>

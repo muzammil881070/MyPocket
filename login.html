@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Neon Login</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #080b18;
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.login-box {
+    background: #11182a;
+    padding: 30px;
+    width: 90%;
+    max-width: 350px;
+    border: 2px solid #00eaff;
+    border-radius: 18px;
+    box-shadow: 0 0 25px #00eaff;
+    text-align: center;
+}
+
+h1 {
+    color: #00eaff;
+    text-shadow: 0 0 15px #00eaff;
+}
+
+input:not([type="checkbox"]) {
+    width: 100%;
+    padding: 13px;
+    margin: 12px 0;
+    background: #080b18;
+    border: 1px solid #00eaff;
+    border-radius: 8px;
+    color: white;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 15px;
+    background: #00eaff;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.show-btn {
+    background: #26354a;
+    color: white;
+}
+
+.remember {
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#message {
+    color: #ff4444;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+<h1>LOGIN</h1>
+
+<p style="color:white;">Welcome Back!</p>
+
+<form onsubmit="login(event)">
+
+<input type="text"
+id="username"
+placeholder="Enter Username"
+required>
+
+<input type="password"
+id="password"
+placeholder="Enter Password"
+required>
+
+<button type="button"
+class="show-btn"
+onclick="showPassword()">
+Show / Hide Password 👁️
+</button>
+
+<label class="remember">
+<input type="checkbox" id="remember">
+Remember Me
+</label>
+
+<button type="submit">LOGIN</button>
+
+</form>
+
+<p id="message"></p>
+
+<p style="color:white;">
+New User?
+<a href="register.html" style="color:#00eaff;">
+Create Account
+</a>
+</p>
+
+</div>
+
+<script>
+
+function showPassword() {
+
+    let pass = document.getElementById("password");
+
+    if (pass.type === "password") {
+        pass.type = "text";
+    } else {
+        pass.type = "password";
+    }
+
+}
+
+function login(event) {
+
+    event.preventDefault();
+
+    let user = document.getElementById("username").value.trim();
+
+    let pass = document.getElementById("password").value;
+
+    let accounts = JSON.parse(
+        localStorage.getItem("accounts") || "[]"
+    );
+
+    let found = accounts.find(account =>
+        account.username.toLowerCase() === user.toLowerCase()
+        && account.password === pass
+    );
+
+    if (found) {
+
+        localStorage.setItem(
+            "currentUser",
+            JSON.stringify(found)
+        );
+
+        if (document.getElementById("remember").checked) {
+            localStorage.setItem("savedUser", user);
+        } else {
+            localStorage.removeItem("savedUser");
+        }
+
+        window.location.href = "home.html";
+
+    } else {
+
+        document.getElementById("message").innerText =
+        "Wrong Username or Password!";
+
+    }
+
+}
+
+window.onload = function() {
+
+    let savedUser = localStorage.getItem("savedUser");
+
+    if (savedUser) {
+
+        document.getElementById("username").value = savedUser;
+
+        document.getElementById("remember").checked = true;
+
+    }
+
+};
+
+</script>
+
+</body>
+</html>

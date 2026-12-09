@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    background: #080b18;
+    color: white;
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.box {
+    background: #11182a;
+    padding: 25px;
+    width: 90%;
+    max-width: 360px;
+    border: 2px solid #00eaff;
+    border-radius: 18px;
+    box-shadow: 0 0 20px #00eaff;
+    text-align: center;
+}
+
+h2 { color: #00eaff; }
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 9px 0;
+    background: #080b18;
+    border: 1px solid #00eaff;
+    border-radius: 8px;
+    color: white;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 15px;
+    background: #00eaff;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+a { color: #00eaff; }
+#message { color: #00eaff; }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>CREATE ACCOUNT</h2>
+
+<form onsubmit="register(event)">
+
+<input type="text" id="fullname"
+placeholder="Full Name" required>
+
+<input type="email" id="email"
+placeholder="Email Address" required>
+
+<input type="text" id="username"
+placeholder="Create Username" required>
+
+<input type="password" id="password"
+placeholder="Create Password" required minlength="4">
+
+<input type="password" id="confirm"
+placeholder="Confirm Password" required>
+
+<button type="submit">CREATE ACCOUNT</button>
+
+</form>
+
+<p id="message"></p>
+
+<p>Already have an account?
+<a href="login.html">Login</a>
+</p>
+
+</div>
+
+<script>
+
+function register(event) {
+
+    event.preventDefault();
+
+    let name = document.getElementById("fullname").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let user = document.getElementById("username").value.trim();
+    let pass = document.getElementById("password").value;
+    let confirm = document.getElementById("confirm").value;
+
+    if (pass !== confirm) {
+        document.getElementById("message").innerText =
+        "Password match nahi hua!";
+        return;
+    }
+
+    let accounts = JSON.parse(
+        localStorage.getItem("accounts") || "[]"
+    );
+
+    let exists = accounts.some(
+        account => account.username.toLowerCase() === user.toLowerCase()
+    );
+
+    if (exists) {
+        document.getElementById("message").innerText =
+        "Username already exists!";
+        return;
+    }
+
+    accounts.push({
+        fullname: name,
+        email: email,
+        username: user,
+        password: pass
+    });
+
+    localStorage.setItem("accounts", JSON.stringify(accounts));
+
+    document.getElementById("message").innerText =
+    "Account Created Successfully! 🎉";
+
+    event.target.reset();
+
+}
+
+</script>
+
+</body>
+</html>
